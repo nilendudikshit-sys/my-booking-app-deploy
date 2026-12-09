@@ -18,10 +18,23 @@ function wrap(handler) {
 }
 
 async function main() {
-    const auth = await gcal.initAuthorize();
+    let auth = null;
+    try {
+        auth = await gcal.initAuthorize();
+    } catch (err) {
+        console.warn('Google Calendar auth skipped (missing credentials.json)');
+    }
 
     const app = express();
     app.use(express.json());
+
+    app.get('/', (_req, res) => {
+        res.status(200).json({
+            status: 'running',
+            message: 'NodeJS Booking App is live!',
+            googleCalendarConnected: Boolean(auth)
+        });
+    });
 
     app.get('/days', wrap(async (req, res) => {
         const data = await days.getBookableDays(auth, req.query.year, req.query.month);
